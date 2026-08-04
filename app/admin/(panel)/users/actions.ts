@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { assertAdmin } from "@/lib/admin/guard";
-import { createUser, deleteUser, getUserById, listUsers } from "@/lib/db/users";
+import { createUser, deleteUser, getUserById, listUsers, updatePassword } from "@/lib/db/users";
 
 type Role = "admin" | "editor" | "viewer";
 const ROLES: Role[] = ["admin", "editor", "viewer"];
@@ -49,5 +49,14 @@ export async function deleteUserAction(id: string): Promise<{ error: string | nu
 
   await deleteUser(id);
   revalidatePath("/admin/users");
+  return { error: null };
+}
+
+/** Set a new temporary password for a team member (admin only). */
+export async function resetPasswordAction(id: string, newPassword: string): Promise<{ error: string | null }> {
+  await assertAdmin();
+  if (newPassword.length < 10) return { error: "Password must be at least 10 characters." };
+  const ok = await updatePassword(id, newPassword);
+  if (!ok) return { error: "That user no longer exists." };
   return { error: null };
 }

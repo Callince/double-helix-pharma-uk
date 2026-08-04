@@ -1,5 +1,5 @@
 import { getDb } from "./client";
-import { hashPassword } from "@/lib/auth/crypto";
+import { hashPassword, verifyPassword } from "@/lib/auth/crypto";
 
 export type User = {
   id: string;
@@ -110,6 +110,27 @@ export async function createUser(input: {
 export async function deleteUser(id: string): Promise<void> {
   await ensureSchema();
   await getDb().execute({ sql: "DELETE FROM users WHERE id = ?", args: [id] });
+}
+
+/** Verify a user's current password by id (used before a self-service change). */
+export async function verifyUserPassword(id: string, password: string): Promise<boolean> {
+  await ensureSchema();
+  const { rows } = await getDb().execute({
+    sql: "SELECT password_hash FROM users WHERE id = ?",
+    args: [id],
+  });
+  const hash = rows[0]?.password_hash as string | undefined;
+  return hash ? verifyPassword(password, hash) : false;
+}
+
+/** Set a new password for a user (admin reset or self-change). Returns false if the user is gone. */
+export async function updatePassword(id: string, newPassword: string): Promise<boolean> {
+  await ensureSchema();
+  const { rowsAffected } = await getDb().execute({
+    sql: "UPDATE users SET password_hash = ? WHERE id = ?",
+    args: [hashPassword(newPassword), id],
+  });
+  return rowsAffected > 0;
 }
 
 export async function countUsers(): Promise<number> {

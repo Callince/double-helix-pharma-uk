@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { Card, AdminButton, StatusBadge } from "@/components/admin/primitives";
 import { Input, Select } from "@/components/admin/Form";
 import { parseDbDate } from "@/lib/admin/data";
-import { createUserAction, deleteUserAction } from "./actions";
+import { createUserAction, deleteUserAction, resetPasswordAction } from "./actions";
 
 type User = {
   id: string;
@@ -19,18 +19,18 @@ const ROLE_HINT =
 
 export function UsersClient({ users, currentUserId }: { users: User[]; currentUserId: string }) {
   const [error, setError] = useState<string | null>(null);
-  const [ok, setOk] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
 
   function onCreate(formData: FormData) {
     setError(null);
-    setOk(false);
+    setNotice(null);
     start(async () => {
       const res = await createUserAction(formData);
       if (res.error) setError(res.error);
       else {
-        setOk(true);
+        setNotice("Team member created.");
         formRef.current?.reset();
       }
     });
@@ -42,6 +42,18 @@ export function UsersClient({ users, currentUserId }: { users: User[]; currentUs
     start(async () => {
       const res = await deleteUserAction(id);
       if (res.error) setError(res.error);
+    });
+  }
+
+  function onReset(id: string, name: string) {
+    const pw = prompt(`New temporary password for ${name} (min 10 characters):`);
+    if (pw === null) return; // cancelled
+    setError(null);
+    setNotice(null);
+    start(async () => {
+      const res = await resetPasswordAction(id, pw);
+      if (res.error) setError(res.error);
+      else setNotice(`Password updated for ${name}.`);
     });
   }
 
@@ -83,9 +95,9 @@ export function UsersClient({ users, currentUserId }: { users: User[]; currentUs
             {error && (
               <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm font-medium text-rose-600">{error}</p>
             )}
-            {ok && (
+            {notice && (
               <p className="rounded-lg bg-green/12 px-3 py-2 text-sm font-medium text-green-ink">
-                Team member created.
+                {notice}
               </p>
             )}
 
@@ -133,15 +145,24 @@ export function UsersClient({ users, currentUserId }: { users: User[]; currentUs
                     })}
                   </td>
                   <td className="px-5 py-3.5 text-right">
-                    {u.id !== currentUserId && (
+                    <div className="flex items-center justify-end gap-4">
                       <button
-                        onClick={() => onDelete(u.id, u.full_name)}
+                        onClick={() => onReset(u.id, u.full_name)}
                         disabled={pending}
-                        className="text-sm font-medium text-rose-600 hover:underline disabled:opacity-50"
+                        className="text-sm font-medium text-navy hover:underline disabled:opacity-50"
                       >
-                        Delete
+                        Reset password
                       </button>
-                    )}
+                      {u.id !== currentUserId && (
+                        <button
+                          onClick={() => onDelete(u.id, u.full_name)}
+                          disabled={pending}
+                          className="text-sm font-medium text-rose-600 hover:underline disabled:opacity-50"
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

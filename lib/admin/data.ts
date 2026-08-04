@@ -14,6 +14,7 @@ export const adminNav: AdminNavItem[] = [
   { label: "Media", href: "/admin/media", icon: "image" },
   { label: "Team", href: "/admin/users", icon: "user-plus", adminOnly: true },
   { label: "Settings", href: "/admin/settings", icon: "settings" },
+  { label: "My account", href: "/admin/account", icon: "shield-check" },
 ];
 
 /* ------------------------------------------------------------------- helpers */
