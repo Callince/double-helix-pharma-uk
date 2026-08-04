@@ -38,6 +38,29 @@ function parseFaqs(json: string | null): { q: string; a: string }[] {
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" });
 
+// SQLite datetime('now') is "YYYY-MM-DD HH:MM:SS" (UTC, no marker). Schema.org/OG
+// want ISO 8601 — add the T and Z so Google reads the timestamp correctly.
+const toIso = (s: string) => (/[TZ]/.test(s) ? s : s.replace(" ", "T") + "Z");
+
+// cover_image may be an absolute blob URL or a site-relative path; only prefix the latter.
+const absUrl = (u: string) => (/^https?:\/\//.test(u) ? u : `${site.url}${u}`);
+
+// Every post is authored by the founder. Surface one consistent, credentialed
+// identity so Google links the author to the Organization founder (E-E-A-T) —
+// full legal name, QP/RP/RPi credentials, /about link and authoritative sameAs.
+// ponytail: single-author site; revisit if guest authors are ever added.
+const AUTHOR_LD = {
+  "@type": "Person",
+  name: site.founder.name,
+  jobTitle: `${site.founder.role} — ${site.founder.credentials}`,
+  url: `${site.url}/about`,
+  worksFor: { "@type": "Organization", name: site.name },
+  sameAs: [
+    "https://find-and-update.company-information.service.gov.uk/officers/WEZU7C6jo8wr20j8K_PSUJW_4BY/appointments",
+    ...(site.social.linkedin ? [site.social.linkedin] : []),
+  ],
+};
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPostBySlug(slug).catch(() => null);
@@ -49,9 +72,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     path: `/blog/${post.slug}`,
     image: post.cover_image || undefined,
     type: "article",
-    publishedTime: post.created_at,
-    modifiedTime: post.updated_at,
-    authors: post.author ? [post.author] : undefined,
+    publishedTime: toIso(post.created_at),
+    modifiedTime: toIso(post.updated_at),
+    authors: [site.founder.name],
     section: post.category || undefined,
   });
 }
@@ -76,10 +99,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     "@type": "BlogPosting",
     headline: post.title,
     description: post.excerpt || undefined,
-    image: post.cover_image ? [`${site.url}${post.cover_image}`] : undefined,
-    datePublished: post.created_at,
-    dateModified: post.updated_at,
-    author: { "@type": "Person", name: post.author || site.founder.name, worksFor: { "@type": "Organization", name: site.name } },
+    image: post.cover_image ? [absUrl(post.cover_image)] : undefined,
+    datePublished: toIso(post.created_at),
+    dateModified: toIso(post.updated_at),
+    author: AUTHOR_LD,
     publisher: {
       "@type": "Organization",
       name: site.name,
@@ -116,7 +139,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               </h1>
               {post.excerpt && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink/80">{post.excerpt}</p>}
               <p className="mt-6 text-sm text-muted">
-                By {post.author} · {published}
+                By {site.founder.name} · {published}
                 {updated !== published ? ` · Updated ${updated}` : ""}
               </p>
             </div>
