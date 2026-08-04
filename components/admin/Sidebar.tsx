@@ -33,7 +33,7 @@ export function Sidebar({ user, onNavigate }: { user: AdminUser; onNavigate?: ()
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-1">
-        {adminNav.map((item) => {
+        {adminNav.filter((item) => !item.adminOnly || user.role === "admin").map((item) => {
           const on = active(item.href);
           return (
             <Link

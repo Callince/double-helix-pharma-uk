@@ -1,7 +1,7 @@
 import type { IconName } from "@/components/ui/Icon";
 
 /* ----------------------------------------------------------------- navigation */
-export type AdminNavItem = { label: string; href: string; icon: IconName };
+export type AdminNavItem = { label: string; href: string; icon: IconName; adminOnly?: boolean };
 
 export const adminNav: AdminNavItem[] = [
   { label: "Dashboard", href: "/admin", icon: "grid" },
@@ -12,6 +12,7 @@ export const adminNav: AdminNavItem[] = [
   { label: "FAQs", href: "/admin/faqs", icon: "help-circle" },
   { label: "Subscribers", href: "/admin/subscribers", icon: "users" },
   { label: "Media", href: "/admin/media", icon: "image" },
+  { label: "Team", href: "/admin/users", icon: "user-plus", adminOnly: true },
   { label: "Settings", href: "/admin/settings", icon: "settings" },
 ];
 

@@ -72,5 +72,48 @@ export async function getUserById(id: string): Promise<User | null> {
 export async function listUsers(): Promise<User[]> {
   await ensureSchema();
   const { rows } = await getDb().execute("SELECT id,email,full_name,role,created_at FROM users ORDER BY created_at");
-  return rows as unknown as User[];
+  // libSQL Row objects aren't plain — map so they're safe to pass to Client Components.
+  return rows.map((r) => ({
+    id: String(r.id),
+    email: String(r.email),
+    full_name: String(r.full_name),
+    role: r.role as User["role"],
+    created_at: String(r.created_at),
+  }));
+}
+
+/** Create a team member. Throws "email-taken" on a duplicate email (UNIQUE constraint). */
+export async function createUser(input: {
+  email: string;
+  full_name: string;
+  password: string;
+  role: User["role"];
+}): Promise<void> {
+  await ensureSchema();
+  try {
+    await getDb().execute({
+      sql: "INSERT INTO users (id,email,password_hash,full_name,role) VALUES (?,?,?,?,?)",
+      args: [
+        crypto.randomUUID(),
+        input.email.trim().toLowerCase(),
+        hashPassword(input.password),
+        input.full_name.trim(),
+        input.role,
+      ],
+    });
+  } catch (err) {
+    if (String(err).includes("UNIQUE")) throw new Error("email-taken");
+    throw err;
+  }
+}
+
+export async function deleteUser(id: string): Promise<void> {
+  await ensureSchema();
+  await getDb().execute({ sql: "DELETE FROM users WHERE id = ?", args: [id] });
+}
+
+export async function countUsers(): Promise<number> {
+  await ensureSchema();
+  const { rows } = await getDb().execute("SELECT COUNT(*) AS c FROM users");
+  return Number(rows[0].c);
 }
