@@ -61,7 +61,6 @@ export function renderBrandedEmail(bodyText: string): string {
               <p style="margin:0;color:${NAVY};font-size:15px;font-weight:600;">${esc(site.founder.name)}</p>
               <p style="margin:2px 0 0;color:${MUTED};font-size:13px;">${esc(site.founder.role)} · ${esc(site.founder.credentials)}</p>
               <p style="margin:10px 0 0;color:${MUTED};font-size:13px;line-height:1.6;">
-                <a href="mailto:${c.email}" style="color:${TEAL};text-decoration:none;">${c.email}</a>&nbsp;·&nbsp;
                 <a href="tel:${c.phoneHref}" style="color:${TEAL};text-decoration:none;">${c.phoneDisplay}</a><br/>
                 <a href="${site.url}" style="color:${TEAL};text-decoration:none;">${site.url.replace(/^https?:\/\//, "")}</a>
               </p>
