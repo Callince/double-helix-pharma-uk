@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { ConsentBanner } from "@/components/ConsentBanner";
 import { Fraunces, Hanken_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
@@ -100,15 +101,6 @@ gtag('config', 'G-1K6NXVFBRF');`}
           src="https://www.googletagmanager.com/gtag/js?id=G-1K6NXVFBRF"
           strategy="afterInteractive"
         />
-        {/* CookieYes CMP — renders the banner and calls gtag('consent','update',…)
-            when the user chooses. Replace YOUR_COOKIEYES_ID with the ID from your
-            install snippet (cdn-cookieyes.com/client_data/<ID>/script.js) and enable
-            "Google Consent Mode" in the CookieYes dashboard. */}
-        <Script
-          id="cookieyes"
-          src="https://cdn-cookieyes.com/client_data/YOUR_COOKIEYES_ID/script.js"
-          strategy="afterInteractive"
-        />
         {/* The header logo is the LCP element — preload it first, high priority. */}
         <link rel="preload" href="/logo-web.webp" as="image" fetchPriority="high" />
         <JsonLd data={[organizationSchema(cfg), websiteSchema()]} />
@@ -116,6 +108,7 @@ gtag('config', 'G-1K6NXVFBRF');`}
         <ConditionalChrome header={<Header />} footer={<Footer />}>
           {children}
         </ConditionalChrome>
+        <ConsentBanner />
         <SpeedInsights />
       </body>
     </html>
