@@ -14,8 +14,8 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
-  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval'" : ""}`,
-  `connect-src 'self' https://challenges.cloudflare.com${isDev ? " ws:" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com https://cdn-cookieyes.com${isDev ? " 'unsafe-eval'" : ""}`,
+  `connect-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://cdn-cookieyes.com https://log.cookieyes.com${isDev ? " ws:" : ""}`,
   "frame-src 'self' https://challenges.cloudflare.com",
   "worker-src 'self' blob:",
 ].join("; ");
