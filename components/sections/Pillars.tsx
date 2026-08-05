@@ -17,22 +17,17 @@ export function Pillars() {
           {pillars.map((p) => (
             <div
               key={p.title}
-              className="group relative overflow-hidden rounded-2xl border border-line/70 bg-white p-8 shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-cyan/40 hover:shadow-float"
+              className="group relative rounded-xl border border-line bg-white p-8 transition-colors duration-200 hover:border-teal/60"
             >
-              <span className="absolute inset-x-0 top-0 h-1 bg-brand-gradient" />
               <div className="flex items-center justify-between">
-                <span className="grid size-11 place-items-center rounded-xl bg-brand-gradient text-white shadow-soft transition-transform duration-300 group-hover:scale-105">
-                  <Icon name={p.icon} className="size-5" />
-                </span>
+                <Icon name={p.icon} className="size-7 text-teal" />
                 <span className="label-mono text-teal-ink">{p.tag}</span>
               </div>
               <h3 className="mt-6 font-display text-xl font-medium text-navy">{p.title}</h3>
               <ul className="mt-5 space-y-3">
                 {p.items.map((item) => (
                   <li key={item} className="flex items-start gap-3 text-sm text-ink">
-                    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-green/15">
-                      <Icon name="check" className="size-3 text-green-ink" />
-                    </span>
+                    <Icon name="check" className="mt-0.5 size-4 shrink-0 text-green-ink" />
                     {item}
                   </li>
                 ))}

@@ -110,10 +110,16 @@
     linear-gradient(180deg, #ecf6fc 0%, #f6fbfd 44%, #ffffff 100%);
 }
 @utility shadow-soft {
-  box-shadow: 0 18px 50px -22px rgba(4, 42, 99, 0.26), 0 4px 14px -8px rgba(4, 42, 99, 0.1);
+  box-shadow:
+    0 1px 2px rgba(4, 42, 99, 0.04),
+    0 6px 16px -8px rgba(4, 42, 99, 0.14),
+    0 20px 44px -22px rgba(4, 42, 99, 0.22);
 }
 @utility shadow-float {
-  box-shadow: 0 26px 60px -26px rgba(4, 42, 99, 0.38), 0 6px 18px -10px rgba(4, 42, 99, 0.14);
+  box-shadow:
+    0 2px 5px rgba(4, 42, 99, 0.06),
+    0 14px 30px -12px rgba(4, 42, 99, 0.22),
+    0 34px 66px -26px rgba(4, 42, 99, 0.34);
 }
 
 /* Scroll reveal — an IntersectionObserver adds `.is-revealed`; elements hide
@@ -122,10 +128,10 @@
 html.reveal-ready [data-reveal],
 html.reveal-ready [data-reveal-group] > * {
   opacity: 0;
-  transform: translateY(38px) scale(0.985);
+  transform: translateY(40px) scale(0.97);
   transition:
-    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform, opacity;
 }
 html.reveal-ready [data-reveal="left"] {

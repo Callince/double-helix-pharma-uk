@@ -35,7 +35,7 @@ export async function LatestPosts() {
             <Link
               key={p.id}
               href={`/blog/${p.slug}`}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-line/70 bg-white shadow-soft transition-all duration-300 hover:-translate-y-1.5 hover:border-cyan/40 hover:shadow-float"
+              className="group flex flex-col overflow-hidden rounded-xl border border-line bg-white transition-colors duration-200 hover:border-teal/60"
             >
               {p.cover_image ? (
                 // eslint-disable-next-line @next/next/no-img-element

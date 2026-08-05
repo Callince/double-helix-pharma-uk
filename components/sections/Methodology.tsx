@@ -36,19 +36,19 @@ export function Methodology({ tone = "light" }: { tone?: "light" | "dark" }) {
           {methodology.map((m) => (
             <li key={m.step} className="relative grid gap-4 sm:grid-cols-[3.25rem_1fr] sm:gap-7">
               <span
-                className={`relative z-10 grid size-[3.25rem] shrink-0 place-items-center rounded-2xl font-display text-lg font-medium ${
+                className={`relative z-10 grid size-[3.25rem] shrink-0 place-items-center rounded-xl font-display text-lg font-medium ${
                   isDark
-                    ? "bg-navy text-cyan ring-1 ring-white/20 shadow-[0_10px_24px_-12px_rgba(2,12,28,0.8)]"
-                    : "bg-white text-teal-ink ring-1 ring-line shadow-[0_12px_26px_-16px_rgba(6,41,92,0.6)]"
+                    ? "bg-navy text-cyan ring-1 ring-white/20"
+                    : "bg-white text-teal-ink border border-line"
                 }`}
               >
                 {m.step}
               </span>
               <div
-                className={`rounded-2xl p-6 transition-colors duration-300 ${
+                className={`rounded-xl p-6 transition-colors duration-200 ${
                   isDark
                     ? "bg-white/[0.04] ring-1 ring-white/10 hover:bg-white/[0.07]"
-                    : "bg-white border border-line/60 shadow-soft hover:-translate-y-0.5 hover:shadow-float"
+                    : "bg-white border border-line hover:border-teal/60"
                 }`}
               >
                 <h3 className={`font-display text-xl font-medium ${isDark ? "text-white" : "text-navy"}`}>
