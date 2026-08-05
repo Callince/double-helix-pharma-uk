@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { PageHeader, Card, StatusBadge, AdminButton } from "@/components/admin/primitives";
 import { timeAgo, parseDbDate } from "@/lib/admin/data";
 import type { EnquiryRow } from "@/lib/db/enquiries";
-import { setEnquiryStatusAction } from "./actions";
+import { setEnquiryStatusAction, replyToEnquiryAction } from "./actions";
 
 const FILTERS = [
   { key: "all", label: "All" }, { key: "new", label: "New" }, { key: "in_review", label: "In review" },
@@ -95,10 +95,34 @@ function EnquiryDrawer({ enquiry, onClose }: { enquiry: EnquiryRow; onClose: () 
   const [status, setStatus] = useState(enquiry.status);
   const [pending, startTransition] = useTransition();
 
+  const firstName = enquiry.name.split(" ")[0] || enquiry.name;
+  const [subject, setSubject] = useState(
+    `Re: your enquiry${enquiry.service ? ` — ${enquiry.service}` : ""}`,
+  );
+  const [message, setMessage] = useState(
+    `Hi ${firstName},\n\nThank you for getting in touch with Double Helix Pharma.\n\n\n\nKind regards,\nDouble Helix Pharma UK`,
+  );
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+
   function save() {
     startTransition(async () => {
       await setEnquiryStatusAction(enquiry.id, status);
       onClose();
+    });
+  }
+
+  function sendReply() {
+    setNotice(null);
+    setSending(true);
+    startTransition(async () => {
+      const res = await replyToEnquiryAction(enquiry.id, subject, message);
+      setSending(false);
+      if (res.error) setNotice({ ok: false, text: res.error });
+      else {
+        setNotice({ ok: true, text: `Email sent to ${enquiry.email}. Marked as contacted.` });
+        setStatus("contacted");
+      }
     });
   }
 
@@ -136,6 +160,30 @@ function EnquiryDrawer({ enquiry, onClose }: { enquiry: EnquiryRow; onClose: () 
               {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
             </select>
           </div>
+
+          <div className="space-y-3 border-t border-line pt-5">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Reply by email</p>
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-navy">Subject</span>
+              <input value={subject} onChange={(e) => setSubject(e.target.value)}
+                className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-teal focus:ring-2 focus:ring-teal/25" />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-navy">Message</span>
+              <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={8}
+                className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm leading-relaxed text-ink outline-none focus:border-teal focus:ring-2 focus:ring-teal/25" />
+            </label>
+            {notice && (
+              <p className={`rounded-lg px-3 py-2 text-sm font-medium ${notice.ok ? "bg-green/12 text-green-ink" : "bg-rose-50 text-rose-600"}`}>
+                {notice.text}
+              </p>
+            )}
+            <button onClick={sendReply} disabled={sending || pending}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-navy px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-navy-deep disabled:opacity-60">
+              <Icon name="mail" className="size-4" />
+              {sending ? "Sending…" : `Send email to ${firstName}`}
+            </button>
+          </div>
         </div>
 
         <div className="flex items-center gap-3 border-t border-line px-6 py-4">
@@ -145,7 +193,7 @@ function EnquiryDrawer({ enquiry, onClose }: { enquiry: EnquiryRow; onClose: () 
             {pending ? "Saving…" : "Save changes"}
           </button>
           <a href={`mailto:${enquiry.email}`} className="inline-flex items-center gap-2 rounded-lg border border-line px-3.5 py-2 text-sm font-semibold text-navy hover:bg-surface">
-            <Icon name="mail" className="size-4" /> Reply
+            <Icon name="mail" className="size-4" /> Mail app
           </a>
         </div>
       </aside>

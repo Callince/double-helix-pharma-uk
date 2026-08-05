@@ -74,6 +74,12 @@ export async function listEnquiries(): Promise<EnquiryRow[]> {
   return rows as unknown as EnquiryRow[];
 }
 
+export async function getEnquiryById(id: string): Promise<EnquiryRow | null> {
+  await ensureSchema();
+  const { rows } = await getDb().execute({ sql: "SELECT * FROM enquiries WHERE id = ?", args: [id] });
+  return (rows[0] as unknown as EnquiryRow) ?? null;
+}
+
 export async function updateEnquiryStatus(id: string, status: string): Promise<void> {
   await ensureSchema();
   await getDb().execute({ sql: "UPDATE enquiries SET status = ? WHERE id = ?", args: [status, id] });
