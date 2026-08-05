@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { NewsletterForm } from "@/components/sections/NewsletterForm";
+import { CookieSettingsLink } from "@/components/CookieSettingsLink";
 import { services } from "@/lib/site";
 import { getSiteConfig } from "@/lib/site-config";
 
@@ -129,6 +130,7 @@ export async function Footer() {
             <Link href="/terms" className="hover:text-white">
               Terms
             </Link>
+            <CookieSettingsLink className="hover:text-white" />
           </div>
         </div>
       </div>

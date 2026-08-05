@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { OPEN_CONSENT_EVENT } from "@/components/CookieSettingsLink";
 
 // Free, in-house cookie consent banner driving Google Consent Mode v2.
 // Consent defaults to "denied" in the root layout; this flips analytics/ads
@@ -41,6 +42,11 @@ export function ConsentBanner() {
     } else {
       setShow(true); // first visit — ask
     }
+
+    // Let the footer "Cookie settings" link re-open the banner.
+    const reopen = () => setShow(true);
+    window.addEventListener(OPEN_CONSENT_EVENT, reopen);
+    return () => window.removeEventListener(OPEN_CONSENT_EVENT, reopen);
   }, []);
 
   function choose(choice: Choice) {
