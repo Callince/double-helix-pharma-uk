@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getEnquiryById, updateEnquiryStatus } from "@/lib/db/enquiries";
 import { assertEditor } from "@/lib/admin/guard";
 import { sendEmail } from "@/lib/email";
+import { renderBrandedEmail } from "@/lib/email-template";
 import { site } from "@/lib/site";
 
 export async function setEnquiryStatusAction(id: string, status: string) {
@@ -32,7 +33,8 @@ export async function replyToEnquiryAction(
   const res = await sendEmail({
     to: enquiry.email,
     subject: subj,
-    text: body,
+    text: body, // plain-text fallback
+    html: renderBrandedEmail(body), // branded HTML with logo
     // Lead replies go to the company inbox, not the no-reply sender.
     replyTo: process.env.CONTACT_TO || site.contact.email,
   });
