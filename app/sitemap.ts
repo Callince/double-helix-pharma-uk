@@ -54,6 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/faq", 0.6),
     entry("/resources", 0.6),
     entry("/resources/gmp-inspection-readiness-checklist", 0.7),
+    entry("/resources/india-to-uk-pharmaceutical-supply-chain", 0.7),
     entry("/privacy", 0.2, "yearly"),
     entry("/terms", 0.2, "yearly"),
   ];

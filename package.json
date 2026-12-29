@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "decks": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-resource-decks.mts"
   },
   "dependencies": {
     "@ckeditor/ckeditor5-react": "^11.2.0",
@@ -29,6 +30,7 @@
     "@types/react": "^19.2.16",
     "@types/react-dom": "^19.2.3",
     "@types/sanitize-html": "^2.16.1",
+    "pptxgenjs": "^4.0.1",
     "tailwindcss": "^4.3.0",
     "typescript": "^6.0.3"
   }
