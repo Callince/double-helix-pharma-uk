@@ -12,7 +12,7 @@ function cell(v: unknown): string {
 }
 
 export async function GET() {
-  // Subscriber emails are PII — admin only (middleware also gates /admin/*).
+  // Subscriber emails are PII — admin only (proxy.ts also gates /admin/*).
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (user.role !== "admin") return NextResponse.json({ error: "Forbidden" }, { status: 403 });

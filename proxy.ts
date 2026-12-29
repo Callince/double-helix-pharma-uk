@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 /**
- * Auth gate for /admin/*. Verifies the HMAC-signed session cookie at the edge
- * (Web Crypto) — no DB call needed. The cookie is issued by /api/auth/login
+ * Auth gate for /admin/*. Verifies the HMAC-signed session cookie in the proxy
+ * (Web Crypto, Node.js runtime) — no DB call needed. The cookie is issued by /api/auth/login
  * after a real email + password check against the users table.
  */
 export const config = { matcher: ["/admin", "/admin/:path*"] };
@@ -53,7 +53,7 @@ async function valid(token?: string): Promise<boolean> {
   }
 }
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   if (req.nextUrl.pathname === "/admin/login") return NextResponse.next();
 
   if (await valid(req.cookies.get("dh_session")?.value)) return NextResponse.next();
